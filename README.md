@@ -157,10 +157,29 @@ fully supported backend remains PostgreSQL.
 
 - `CHANGELOG.md` — release notes with per-fork attribution (repo + commit)
 - `docs/adr/` — architecture decision records (0003 is the fork-harvest process)
+- `docs/deploy.md` — droplet deploy runbook (build, ship, verify, rollback)
+- `docs/test-baseline.md` — known pre-existing test failures and how to compare
 - `docs/demo-mode.md` — demo mode design and decisions
 - `docs/fork-review.md` — the standing process for reviewing third-party forks
 - `docs/forks/` — per-fork reviews (ARTEX-HYDRA and successors)
 - `docs/backlog.md` — known gaps, SQLite coverage notes, pending improvements
+
+## Development
+
+```sh
+# start a throwaway PostgreSQL for the db/server test suites
+scripts/test-db.sh up
+export ARTEX_PG_DSN=$(scripts/test-db.sh dsn)
+
+# run the suites
+go test ./db/ ./server/ -count=1
+
+# stop the database
+scripts/test-db.sh down
+```
+
+A pre-commit hook (`go build` + logT catalog + i18n keys) is installed at
+`.git/hooks/pre-commit`; it runs automatically on every commit.
 
 ## Branches and releases
 
